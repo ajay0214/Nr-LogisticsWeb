@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { FiX, FiPlay, FiImage } from "react-icons/fi";
-import Video1 from "../assets/Video1.mp4";
-import Video2 from "../assets/Video2.mp4";
-import Video3 from "../assets/Video3.mp4";
+
+const galleryVideo =
+  "https://cdn.shopify.com/videos/c/o/v/81f4852927e649af8d38f9e1ab44626d.mp4";
 
 /* ===========================
    GALLERY DATA
@@ -22,27 +22,27 @@ const mediaItems = [
   },
   {
     type: "video",
-    src: Video3,
+    src: galleryVideo,
     local: true,
   },
   {
     type: "video",
-    src: "/videos/video4.mp4",
+    src: galleryVideo,
     local: true,
   },
   {
     type: "video",
-    src: Video1,
+    src: galleryVideo,
     local: true,
   },
   {
     type: "video",
-    src: Video2,
+    src: galleryVideo,
     local: true,
   },
   {
     type: "video",
-    src: Video3,
+    src: galleryVideo,
     local: true,
   },
   {

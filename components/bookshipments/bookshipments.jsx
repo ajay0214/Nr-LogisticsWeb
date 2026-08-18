@@ -59,6 +59,44 @@ const MapViewUpdater = ({ pickupCoords, dropCoords }) => {
   return null;
 };
 
+const MapClickHandler = ({
+  pickupCoords,
+  setPickup,
+  setPickupCoords,
+  setDrop,
+  setDropCoords,
+}) => {
+  useMapEvents({
+    click: async (e) => {
+      const lat = e.latlng.lat;
+
+      const lon = e.latlng.lng;
+
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`,
+        );
+
+        const data = await response.json();
+
+        if (!pickupCoords) {
+          setPickupCoords([lat, lon]);
+
+          setPickup(data.display_name);
+        } else {
+          setDropCoords([lat, lon]);
+
+          setDrop(data.display_name);
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    },
+  });
+
+  return null;
+};
+
 const BookShipment = () => {
   const [form, setForm] = useState({
     name: "",
@@ -230,38 +268,6 @@ const BookShipment = () => {
 
     fetchRoute();
   }, [pickupCoords, dropCoords]);
-
-  const MapClickHandler = () => {
-    useMapEvents({
-      click: async (e) => {
-        const lat = e.latlng.lat;
-
-        const lon = e.latlng.lng;
-
-        try {
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`,
-          );
-
-          const data = await response.json();
-
-          if (!pickupCoords) {
-            setPickupCoords([lat, lon]);
-
-            setPickup(data.display_name);
-          } else {
-            setDropCoords([lat, lon]);
-
-            setDrop(data.display_name);
-          }
-        } catch (error) {
-          console.log(error);
-        }
-      },
-    });
-
-    return null;
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -524,7 +530,13 @@ const BookShipment = () => {
                   pickupCoords={pickupCoords}
                   dropCoords={dropCoords}
                 />
-                <MapClickHandler />
+                <MapClickHandler
+                  pickupCoords={pickupCoords}
+                  setPickup={setPickup}
+                  setPickupCoords={setPickupCoords}
+                  setDrop={setDrop}
+                  setDropCoords={setDropCoords}
+                />
 
                 {pickupCoords && (
                   <Marker position={pickupCoords}>

@@ -165,7 +165,6 @@ export default HeroBanner;
 const HeroContainer = styled.section`
   position: relative;
   min-height: 100vh;
-  margin-top: 85px;
   overflow: hidden;
 
   display: flex;

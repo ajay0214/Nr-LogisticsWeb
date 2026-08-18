@@ -1,4 +1,5 @@
-import BookShipment from "../../components/bookshipments/bookshipments";
-export default function page() {
-  return <BookShipment />;
+import BookShipmentClient from "@/components/bookshipments/BookShipmentClient";
+
+export default function BookShipmentsPage() {
+  return <BookShipmentClient />;
 }

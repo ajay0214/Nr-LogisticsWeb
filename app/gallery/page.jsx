@@ -1,4 +1,5 @@
-import Gallery from "../../components/gallery/gallery";
-export default function page() {
+import Gallery from "@/components/gallery/gallery";
+
+export default function GalleryPage() {
   return <Gallery />;
 }

@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import axiosInstance from "../api/axiosInstance";
-import { ENDPOINTS } from "../api/apiEndpoints";
 import {
   resolveStatus,
   COLOR_CLASSES,
   CARRIER_BADGE,
 } from "../constants/trackingConstants";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 const IconSearch = () => (
   <svg
@@ -401,10 +399,16 @@ export default function TrackShipment() {
 
     try {
       const url =
-        ENDPOINTS.TRACK_SHIPMENT(trimmed) +
+        `/api/track/${encodeURIComponent(trimmed)}` +
         (effectiveCarrier !== "auto" ? `?carrier=${effectiveCarrier}` : "");
-      const response = await axiosInstance.get(url);
-      setResult(response.data);
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.message || "Tracking request failed.");
+      }
+
+      setResult(data);
       setUiState("success");
     } catch (err) {
       setErrMsg(
@@ -434,11 +438,10 @@ export default function TrackShipment() {
   return (
     <div
       className="min-h-screen bg-gray-50 font-sans"
-      style={{ paddingTop: "80px" }}
     >
       <section className="relative overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
         <Link
-          to="/rate-calculator"
+          href="/rate-calculator"
           className="absolute top-5 right-5 sm:top-6 sm:right-8 z-20 inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 hover:border-white/40 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition-all duration-200"
         >
           <svg
