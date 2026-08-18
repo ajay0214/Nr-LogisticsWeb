@@ -383,38 +383,51 @@ export default function TrackShipment() {
         ? "delhivery-b2b"
         : "delhivery"
       : carrier;
-
   const handleTrack = async (e) => {
     e?.preventDefault();
-
-    const trimmed = query.trim();
-    if (!trimmed) {
-      inputRef.current?.focus();
-      return;
-    }
 
     setUiState("loading");
     setResult(null);
     setErrMsg("");
 
     try {
-      const url =
-        `/api/track/${encodeURIComponent(trimmed)}` +
-        (effectiveCarrier !== "auto" ? `?carrier=${effectiveCarrier}` : "");
-      const response = await fetch(url);
+      const response = await fetch(
+        "https://nrl.bexschools.com/api/OrderTracking.php",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+            Authorization:
+              "eyJhbGciOiJIUzI1NiIsInR5cGUiOiJKV1QifQ.eyJzdWIiOiJCZXhAMTIzIiwibmFtZSI6IkJleCIsImFkbWluIjp0cnVlLCJleHAiOjE2Njk5ODQzNDl9.uxE3r3X4lqV_WKrRKRPXd-Jub9BnVcCXqCtLL4I0fpU",
+          },
+
+          body: JSON.stringify({
+            OrderNo: "nrf0000029",
+            CompanyID: "1",
+          }),
+        },
+      );
+
+      console.log("HTTP Status:", response.status);
+
       const data = await response.json();
 
+      console.log("Order Tracking Response:", data);
+
       if (!response.ok) {
-        throw new Error(data?.message || "Tracking request failed.");
+        throw new Error(
+          data?.message || `Tracking API failed: ${response.status}`,
+        );
       }
 
       setResult(data);
       setUiState("success");
-    } catch (err) {
-      setErrMsg(
-        err.message ||
-          "Unable to fetch tracking information. Please try again.",
-      );
+    } catch (error) {
+      console.error("Order Tracking Error:", error);
+
+      setErrMsg(error.message || "Unable to fetch tracking information.");
+
       setUiState("error");
     }
   };
@@ -436,9 +449,7 @@ export default function TrackShipment() {
   const checkpoints = result?.checkpoints || result?.tracking_details || [];
 
   return (
-    <div
-      className="min-h-screen bg-gray-50 font-sans"
-    >
+    <div className="min-h-screen bg-gray-50 font-sans">
       <section className="relative overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
         <Link
           href="/rate-calculator"

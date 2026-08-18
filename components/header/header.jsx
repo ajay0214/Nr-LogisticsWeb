@@ -5,10 +5,10 @@ import Link from "next/link";
 import { FiMenu, FiPhone, FiPhoneCall, FiX } from "react-icons/fi";
 
 const navItems = [
-  { label: "Home", href: "/#home" },
+  { label: "Home", href: "/#" },
   { label: "About", href: "/#about" },
-  { label: "Services", href: "/#services" },
-  { label: "Why Us", href: "/#why" },
+  { label: "Services", href: "/services" },
+  { label: "Why Us", href: "/#whysection" },
   { label: "Contact", href: "/#contact" },
   { label: "Gallery", href: "/gallery" },
   { label: "Track", href: "/track" },

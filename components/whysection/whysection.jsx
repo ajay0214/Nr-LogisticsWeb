@@ -30,7 +30,7 @@ const features = [
 
 const WhySection = () => {
   return (
-    <SectionContainer id="whychooseus">
+    <SectionContainer id="whysection">
       <ContentWrapper>
         <Title>Why NR Logistics?</Title>
 
