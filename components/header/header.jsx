@@ -42,12 +42,15 @@ export default function Header() {
       </nav>
 
       <div className="site-header__actions">
-        <a className="phone-link" href="tel:+918822811492">
-          <FiPhoneCall /> +91 8822811492
-        </a>
-        <a className="phone-link" href="tel:+913613180034">
-          <FiPhone /> +91 3613180034
-        </a>
+        <div className="phone-link">
+          <FiPhoneCall />
+
+          <a href="tel:+918822811492">+91 8822811492</a>
+
+          <span>/</span>
+
+          <a href="tel:+913613180034">3613180034</a>
+        </div>
         <Link className="book-link" href="/bookshipments">
           Book
         </Link>

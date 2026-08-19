@@ -1,6 +1,6 @@
 import "./globals.css";
-import Header from "@/components/header/header";
 import Footer from "@/components/footer/Footer";
+import HeaderSwitcher from "@/components/header/headerswitcher";
 import AppProviders from "@/components/providers/AppProviders";
 import { Barlow } from "next/font/google";
 
@@ -20,8 +20,10 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={`${barlow.variable} ${barlow.className} app-body`}>
         <AppProviders>
-          <Header />
+          <HeaderSwitcher />
+
           <div className="app-content">{children}</div>
+
           <Footer />
         </AppProviders>
       </body>

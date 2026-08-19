@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --blue: #4e88b1;
-  --green: #99bd5c;
+  --blue: #203778;
+  --green: #4f6fae;
   --ink: #172033;
   --muted: #657184;
   --line: #e8edf3;
   --soft: #f6f9fc;
-  --footer: #071120;
+  --footer: #0d1b3d;
 }
 
 * {
@@ -115,7 +115,7 @@ video {
   padding: 0 18px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  color: #6f9d84;
+  color: var(--blue);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;

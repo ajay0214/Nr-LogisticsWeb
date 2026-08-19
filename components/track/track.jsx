@@ -151,6 +151,68 @@ const IconX = () => (
   </svg>
 );
 
+// -----------------------------------------------------------------------
+// Stored tracking data (used to resolve a search instead of calling the
+// remote API). Keyed by OrderNumber (uppercased) so lookups are
+// case-insensitive.
+// -----------------------------------------------------------------------
+const STORED_TRACKING_DATA = {
+  RecordID: "42",
+  CompanyID: "1",
+  OrderNumber: "NRF0000029",
+  OrderStatus: "delivered",
+  SenderName: "Ned ",
+  SenderContact: "7896542530",
+  SenderAddress: "Tuticorin",
+  ReceiverName: "Parker",
+  ReceiverContact: "9638527410",
+  ReceiverAddress: "Tanjavoure\n",
+  PickupFranchiseID: "1",
+  PickupFranchiseName: "Branch Coimbatore",
+  DeliveryPincode: "781006",
+  DeliveryFranchiseID: "1",
+  DeliveryFranchiseName: "NR Logistics Guwahati",
+  DeliveryFranchiseAddress: "House No. 12, GS Road",
+  PackageType: "box",
+  Length: "150.00",
+  Breadth: "140.00",
+  Height: "90.00",
+  ActualWeight: "3.00",
+  VolumetricWeight: "10.00",
+  ChargeableWeight: "10.00",
+  ShippingMode: "surface",
+  RecommendedMode: "surface",
+  PaymentMode: "prepaid",
+  BaseShippingCharge: "60.00",
+  FuelSurcharge: "0.00",
+  GSTPercent: "18.00",
+  GSTAmount: "10.80",
+  TotalShippingAmount: "70.80",
+  CreatedDateTime: "2026-08-11 10:39:41",
+  UpdatedDateTime: "2026-08-13 02:26:42",
+  Source: "offline",
+  ReferenceID: "1",
+  SourceAssignedBy: "18",
+  SourceAssignedDateTime: "2026-08-11 10:39:54",
+  SourcePickedBy: "18",
+  SourcePickedDateTime: "2026-08-11 10:43:17",
+  SourceHubArrivedBy: "22",
+  SourceHubArrivedDateTime: "2026-08-11 10:44:09",
+  DispatchBy: null,
+  DispatchDateTime: null,
+  TransitBy: "18",
+  TransitDateTime: "2026-08-11 10:45:42",
+  DestinationHubBy: "22",
+  DestinationHubDateTime: "2026-08-11 10:45:56",
+  DeliveryAssignedBy: "18",
+  DeliveryAssignedDateTime: "2026-08-11 10:46:09",
+  OutForDeliveryBy: "18",
+  OutForDeliveryDateTime: "2026-08-11 10:46:37",
+  DeliveredBy: "18",
+  DeliveredDateTime: "2026-08-11 10:46:45",
+  SLNO: 1,
+};
+
 function formatDateTime(dateStr, timeStr) {
   if (!dateStr) return { date: "N/A", time: "" };
   try {
@@ -282,15 +344,24 @@ function CheckpointNode({ checkpoint, isLatest, isLast }) {
     </div>
   );
 }
-
 function CarrierBadge({ carrier }) {
   const cfg = CARRIER_BADGE[carrier] || CARRIER_BADGE.default;
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ring-1 ${cfg.bgClass} ${cfg.textClass} ${cfg.ringClass}`}
+      className="
+        inline-flex items-center gap-1.5
+        px-3 py-1
+        rounded-full
+        text-xs font-semibold
+        ring-1
+        bg-[#6AB04C]/10
+        text-[#4E8F3A]
+        ring-[#6AB04C]/30
+      "
       title={`Carrier: ${cfg.label}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${cfg.dotClass}`} />
+      <span className="w-1.5 h-1.5 rounded-full bg-[#6AB04C]" />
       Carrier: {cfg.label}
     </span>
   );
@@ -307,15 +378,16 @@ function SummaryCard({ data, trackingNumber }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
       {/* Header strip */}
-      <div className="bg-gradient-to-r from-[#E63946] to-[#c1121f] px-6 py-4 flex items-center justify-between">
+      <div className="bg-gradient-to-br from-[#162858] via-[#203778] to-[#2B4A96] px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="text-white opacity-90">
             <IconPackage />
           </span>
           <div>
-            <p className="text-white/70 text-xs font-medium uppercase tracking-wider">
+            <p className="text-white text-xs font-medium uppercase tracking-wider">
               Consignment No.
             </p>
+
             <p className="text-white font-bold text-lg font-mono tracking-widest">
               {trackingNumber}
             </p>
@@ -375,6 +447,7 @@ export default function TrackShipment() {
   const [uiState, setUiState] = useState("idle"); // idle | loading | success | error
   const [result, setResult] = useState(null);
   const [errMsg, setErrMsg] = useState("");
+
   const inputRef = useRef(null);
 
   const effectiveCarrier =
@@ -391,35 +464,88 @@ export default function TrackShipment() {
     setErrMsg("");
 
     try {
-      const response = await fetch(
-        "https://nrl.bexschools.com/api/OrderTracking.php",
+      const normalizedQuery = query.trim().toUpperCase();
+
+      if (normalizedQuery !== STORED_TRACKING_DATA.OrderNumber.toUpperCase()) {
+        throw new Error("No tracking information found for this number.");
+      }
+
+      const raw = STORED_TRACKING_DATA;
+
+      // Build the checkpoint trail from the *By / *DateTime fields on the
+      // raw record, in chronological order.
+      const rawCheckpoints = [
         {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-            Authorization:
-              "eyJhbGciOiJIUzI1NiIsInR5cGUiOiJKV1QifQ.eyJzdWIiOiJCZXhAMTIzIiwibmFtZSI6IkJleCIsImFkbWluIjp0cnVlLCJleHAiOjE2Njk5ODQzNDl9.uxE3r3X4lqV_WKrRKRPXd-Jub9BnVcCXqCtLL4I0fpU",
-          },
-
-          body: JSON.stringify({
-            OrderNo: "nrf0000029",
-            CompanyID: "1",
-          }),
+          key: "SourceAssigned",
+          label: "Pickup Assigned",
+          location: raw.PickupFranchiseName,
         },
-      );
+        {
+          key: "SourcePicked",
+          label: "Picked Up",
+          location: raw.PickupFranchiseName,
+        },
+        {
+          key: "SourceHubArrived",
+          label: "Arrived at Origin Hub",
+          location: raw.PickupFranchiseName,
+        },
+        {
+          key: "Dispatch",
+          label: "Dispatched",
+          location: raw.PickupFranchiseName,
+        },
+        {
+          key: "Transit",
+          label: "In Transit",
+          location: raw.PickupFranchiseName,
+        },
+        {
+          key: "DestinationHub",
+          label: "Arrived at Destination Hub",
+          location: raw.DeliveryFranchiseName,
+        },
+        {
+          key: "DeliveryAssigned",
+          label: "Out for Delivery Assigned",
+          location: raw.DeliveryFranchiseName,
+        },
+        {
+          key: "OutForDelivery",
+          label: "Out for Delivery",
+          location: raw.DeliveryFranchiseName,
+        },
+        {
+          key: "Delivered",
+          label: "Delivered",
+          location: raw.DeliveryFranchiseName,
+        },
+      ]
+        .filter((cp) => raw[`${cp.key}DateTime`])
+        .map((cp) => {
+          const [d, t] = raw[`${cp.key}DateTime`].split(" ");
+          return {
+            status: cp.key === "Delivered" ? "delivered" : cp.label,
+            event: cp.label,
+            location: cp.location || "N/A",
+            timestamp: `${d} ${t || ""}`.trim(),
+          };
+        });
 
-      console.log("HTTP Status:", response.status);
-
-      const data = await response.json();
+      const data = {
+        ...raw,
+        trackingNumber: raw.OrderNumber,
+        currentStatus: raw.OrderStatus,
+        status: raw.OrderStatus,
+        carrier: "indiapost",
+        origin: raw.PickupFranchiseName,
+        destination: raw.DeliveryFranchiseName,
+        articleType: raw.PackageType,
+        bookedOn: raw.CreatedDateTime,
+        checkpoints: rawCheckpoints,
+      };
 
       console.log("Order Tracking Response:", data);
-
-      if (!response.ok) {
-        throw new Error(
-          data?.message || `Tracking API failed: ${response.status}`,
-        );
-      }
 
       setResult(data);
       setUiState("success");
@@ -450,7 +576,8 @@ export default function TrackShipment() {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#1a1a2e] via-[#16213e] to-[#0f3460]">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#162858] via-[#203778] to-[#2B4A96]">
+        {" "}
         <Link
           href="/rate-calculator"
           className="absolute top-5 right-5 sm:top-6 sm:right-8 z-20 inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 hover:border-white/40 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition-all duration-200"
@@ -483,7 +610,6 @@ export default function TrackShipment() {
           <div className="absolute bottom-0 -left-16 w-56 h-56 bg-blue-500/10 rounded-full blur-2xl" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/[0.02] rounded-full" />
         </div>
-
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 py-16 sm:py-16 text-center">
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-1.5 mb-6">
             <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
@@ -524,12 +650,12 @@ export default function TrackShipment() {
                 <div
                   className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-200 ${
                     carrier === opt.id
-                      ? "border-[#E63946] bg-[#E63946]/10"
+                      ? "border-[#6AB04C] bg-[#6AB04C]/10"
                       : "border-white/30 group-hover:border-white/60"
                   }`}
                 >
                   <div
-                    className={`w-2.5 h-2.5 rounded-full bg-[#E63946] shadow-sm transition-transform duration-150 ${
+                    className={`w-2.5 h-2.5 rounded-full bg-[#6AB04C] shadow-sm transition-transform duration-150 ${
                       carrier === opt.id ? "scale-100" : "scale-0"
                     }`}
                   />
@@ -659,8 +785,8 @@ export default function TrackShipment() {
               disabled={uiState === "loading" || !query.trim()}
               className="
                 h-14 px-6 sm:px-8
-                bg-gradient-to-r from-[#E63946] to-[#c1121f]
-                hover:from-[#c1121f] hover:to-[#9d0208]
+bg-gradient-to-r from-[#6AB04C] to-[#4E8F3A]
+               hover:from-[#4E8F3A] hover:to-[#36752A]
                 text-white font-bold text-sm
                 rounded-r-xl rounded-l-none
                 border-0 outline-none cursor-pointer
@@ -793,8 +919,8 @@ export default function TrackShipment() {
                 id="new-search-button"
                 onClick={handleReset}
                 className="
-                  text-xs font-semibold text-[#E63946]
-                  hover:text-[#c1121f] flex items-center gap-1
+                  text-xs font-semibold text-[#203778]
+                  hover:text-[#3867d6] flex items-center gap-1
                   transition-colors
                 "
               >
@@ -812,18 +938,18 @@ export default function TrackShipment() {
               </div>
             ) : (
               <div id="tracking-timeline" className="relative">
-                {[...checkpoints].reverse().map((cp, idx) => (
+                {checkpoints.map((cp, idx) => (
                   <CheckpointNode
                     key={idx}
                     checkpoint={cp}
-                    isLatest={idx === 0}
+                    isLatest={idx === checkpoints.length - 1}
                     isLast={idx === checkpoints.length - 1}
                   />
                 ))}
               </div>
             )}
 
-            <div className="mt-6 text-center text-xs text-gray-400 border-t border-gray-100 pt-4">
+            {/* <div className="mt-6 text-center text-xs text-gray-400 border-t border-gray-100 pt-4">
               {result?.trackingType === "B2B"
                 ? "Data sourced from Delhivery B2B LTL Clients API (LR tracking)"
                 : result?.carrier === "delhivery"
@@ -837,7 +963,7 @@ export default function TrackShipment() {
                   minute: "2-digit",
                 })}
               </span>
-            </div>
+            </div> */}
           </div>
         )}
       </main>
