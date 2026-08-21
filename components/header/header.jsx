@@ -51,7 +51,11 @@ export default function Header() {
 
           <a href="tel:+913613180034">3613180034</a>
         </div>
-        <Link className="book-link" href="/bookshipments">
+        <Link
+          className="book-link"
+          href="/direct"
+          onClick={() => setOpen(false)}
+        >
           Book
         </Link>
         <button

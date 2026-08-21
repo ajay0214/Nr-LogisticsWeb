@@ -8,11 +8,9 @@ export default function HeaderSwitcher() {
   const pathname = usePathname();
 
   const isDirectPage =
-    pathname === "/direct" || pathname.startsWith("/direct/");
+    pathname === "/direct" ||
+    pathname.startsWith("/direct/") ||
+    pathname === "/routelocation";
 
-  if (isDirectPage) {
-    return <Titleheader />;
-  }
-
-  return <Header />;
+  return isDirectPage ? <Titleheader /> : <Header />;
 }

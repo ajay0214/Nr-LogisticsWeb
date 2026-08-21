@@ -3,18 +3,33 @@
 // Drop this in as app/page.jsx in a Next.js project with Tailwind already configured.
 // No other files needed — all markup, styles (via Tailwind utility classes) and
 // inline SVG illustration live right here.
-
+"use client";
+import Link from "next/link";
+import { MapPin, LocateFixed } from "lucide-react";
+import Image from "next/image";
+import deliveryImage from "@/assets/delivery.png";
 export default function Page() {
   return (
-    <main className="w-full bg-[#eef1f5] flex justify-center  ">
-      <div className="relative w-full min-h-full bg-gradient-to-b from-[#fdf9f5] to-[#fdf6ef] overflow-hidden px-6 py-8 md:px-14 md:py-12">
+    <main className="w-full flex justify-center">
+      <div className="relative w-full min-h-screen overflow-hidden px-6 py-8 md:px-14 md:py-8">
         {" "}
+        {/* full background image */}
+        <Image
+          src={deliveryImage}
+          alt=""
+          fill
+          priority
+          className="object-cover z-0"
+        />
+        <div className="absolute bottom-5 left-0 right-0 z-10 text-center text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.65)]">
+          © 2026 NR Logistics. All Rights Reserved.
+        </div>
         {/* top accent bar */}
         {/* Header + illustration */}
         {/* Main content */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 mb-[-50] mt-[-60] items-center min-h-[500px]">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 mb-[-50] mt-[-60] items-center min-h-[500px]">
           {/* Left - Heading */}
-          <div className="flex flex-col justify-center">
+          <div className="flex flex-col justify-center mt-[-50]">
             <h1 className="text-[40px] md:text-[52px] lg:text-[64px] leading-[1.05] font-extrabold text-[#131c3a] tracking-[-1px] mb-5">
               Where should we
               <br />
@@ -47,16 +62,16 @@ export default function Page() {
             </div>
 
             {/* Continue */}
-            <button
-              type="button"
-              className="w-full mt-5 bg-[#ff5a1f] hover:bg-[#f04c14] text-white border-none py-4 rounded-[14px] text-[15.5px] font-bold cursor-pointer shadow-[0_10px_24px_rgba(255,90,31,0.28)] transition-all duration-150 hover:-translate-y-px active:translate-y-0"
+            <Link
+              href="/routelocation"
+              className="w-[80%] mt-5 bg-[#ff5a1f] hover:bg-[#f04c14] !text-white border-none py-4 rounded-[14px] text-[15.5px] font-bold cursor-pointer shadow-[0_10px_24px_rgba(255,90,31,0.28)] transition-all duration-150 hover:-translate-y-px active:translate-y-0 text-center block"
             >
               Continue
-            </button>
+            </Link>
           </div>
         </div>
         {/* Recent delivery card */}
-        <div className="bg-white border border-[#ececf3] rounded-2xl px-5 py-4.5 md:px-6 md:py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-[0_2px_10px_rgba(20,30,60,0.04)]">
+        {/* <div className="relative z-10 bg-white border border-[#ececf3] rounded-2xl px-5 py-4.5 md:px-6 md:py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 shadow-[0_2px_10px_rgba(20,30,60,0.04)]">
           <div className="flex items-center gap-3.5">
             <div className="w-[38px] h-[38px] rounded-[10px] bg-[#fdece0] flex items-center justify-center flex-shrink-0">
               <TruckIcon className="w-[18px] h-[18px] text-[#ff5a1f]" />
@@ -99,7 +114,7 @@ export default function Page() {
           >
             Track <span>→</span>
           </a>
-        </div>
+        </div> */}
       </div>
     </main>
   );
@@ -107,32 +122,91 @@ export default function Page() {
 
 function LocationField({ label, placeholder, dotColor, dotRing }) {
   return (
-    <div className="bg-white border border-[#ececf3] rounded-[14px] px-4.5 py-3.5 shadow-[0_2px_8px_rgba(20,30,60,0.04)]">
-      <div className="flex items-center gap-2 text-[13.5px] font-bold text-[#1c2440] mb-2.5">
+    <div className="w-full">
+      {/* Label */}
+      <div className="flex items-center gap-2 mb-2.5">
         <span
-          className={`w-[9px] h-[9px] rounded-full flex-shrink-0 ${dotColor} ${dotRing}`}
+          className={`
+            w-[10px]
+            h-[10px]
+            rounded-full
+            flex-shrink-0
+            ${dotColor}
+            ${dotRing}
+          `}
         />
-        {label}
+
+        <span className="text-[14px] font-bold text-[#1c2440]">{label}</span>
       </div>
-      <div className="flex items-center justify-between gap-2">
+
+      {/* Input Container */}
+      <div
+        className="
+          w-[80%]
+          h-[58px]
+          bg-white
+          border
+          border-[#e1e4eb]
+          rounded-[14px]
+          flex
+          items-center
+          gap-3
+          px-4
+          transition-all
+          duration-200
+          focus-within:border-[#ff5a1f]
+          focus-within:ring-2
+          focus-within:ring-[#ff5a1f]/10
+        "
+      >
+        {/* Location Icon */}
+        <MapPin
+          className={`
+            w-[21px]
+            h-[21px]
+            flex-shrink-0
+            ${dotColor === "bg-[#ff5a1f]" ? "text-[#ff5a1f]" : "text-[#1b2a5b]"}
+          `}
+          strokeWidth={2.5}
+        />
+
+        {/* Input */}
         <input
           type="text"
           placeholder={placeholder}
-          className="border-none outline-none text-sm text-[#b9bdc9] w-full bg-transparent placeholder:text-[#b9bdc9]"
+          className="
+            flex-1
+            min-w-0
+            border-none
+            outline-none
+            bg-transparent
+            text-[14px]
+            text-[#1c2440]
+            placeholder:text-[#b9bdc9]
+          "
         />
-        <span className="w-[26px] h-[26px] rounded-full bg-[#f3f4f8] flex items-center justify-center flex-shrink-0 text-[#9498a8]">
-          <svg
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-          </svg>
-        </span>
+
+        {/* Current Location Button */}
+        <button
+          type="button"
+          aria-label="Use current location"
+          className="
+            w-[38px]
+            h-[38px]
+            flex-shrink-0
+            rounded-[11px]
+            bg-[#f4f5f8]
+            flex
+            items-center
+            justify-center
+            text-[#8f95a5]
+            hover:bg-[#eceef3]
+            hover:text-[#1b2a5b]
+            transition-colors
+          "
+        >
+          <LocateFixed className="w-[18px] h-[18px]" strokeWidth={2} />
+        </button>
       </div>
     </div>
   );

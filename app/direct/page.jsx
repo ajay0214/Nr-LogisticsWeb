@@ -1,5 +1,5 @@
-import BookDelivery from "@/components/bookdelivery/bookdelivery";
+import Bookdelivery from "@/components/bookdelivery/bookdelivery";
 
-export default function DirectBookPage() {
-  return <BookDelivery />;
+export default function page() {
+  return <Bookdelivery />;
 }

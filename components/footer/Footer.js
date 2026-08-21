@@ -1,7 +1,18 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const pathname = usePathname();
+  if (
+    pathname === "/direct" ||
+    pathname.startsWith("/direct/") ||
+    pathname === "/routelocation"
+  ) {
+    return null;
+  }
 
   return (
     <footer className="site-footer">
